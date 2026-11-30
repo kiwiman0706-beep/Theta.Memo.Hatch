@@ -268,9 +268,12 @@ body.drawer-open #drawer-back { display: block; }
 
 /* ---- handwriting ---- */
 .ink { position: fixed; inset: 0; z-index: 80; background: #e8eaed; display: flex; flex-direction: column; }
-.ink-bar { display: flex; gap: 2px; padding: 4px 6px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); overflow-x: auto; flex: none; scrollbar-width: none; color: #202124; }
+.ink-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 4px 6px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); flex: none; color: #202124; }
 .ink-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; }
 .ink-btn.on { background: #e0f0ec; color: #145e58; }
+.ink-btn:disabled { opacity: .3; }
+.ink-tool { width: auto; min-width: 48px; height: 46px; border-radius: 12px; padding: 0 6px; flex-direction: column; gap: 0; line-height: 1.1; }
+.ink-tool small { font-size: 10px; }
 .ink-done { background: #145e58 !important; color: #fff !important; }
 .ink-swatch { width: 28px; height: 28px; margin: 6px 3px; border: 2px solid #dadce0; }
 .ink-swatch.on { box-shadow: 0 0 0 2px #145e58; }

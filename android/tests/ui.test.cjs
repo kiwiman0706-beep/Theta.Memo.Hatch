@@ -177,6 +177,22 @@ const MOCK = `
     ev('pointerup', 200, 40, 0);
   }, { x: box.x, y: box.y });
   await p.screenshot({ path: path.join(SHOTS, 'ink.png') });
+  // Undo, redo and the eraser are on screen on a phone (the bar wraps), and an erase can be undone
+  for (const t of ['元に戻す', 'やり直す', '消しゴム']) {
+    const b = await p.locator('.ink-btn[title="' + t + '"]').boundingBox();
+    assert.ok(b && b.x >= 0 && b.x + b.width <= 390, t + ' is on screen');
+  }
+  await p.click('.ink-btn[title="消しゴム"]');
+  {
+    const cb = await p.locator('.ink-canvas').boundingBox();
+    await p.evaluate(() => {
+      const c = document.querySelector('.ink-canvas'), r = c.getBoundingClientRect();
+      const ev = (type, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'pen', pressure: .5, buttons: type === 'pointerup' ? 0 : 1, clientX: r.left + x, clientY: r.top + y, bubbles: true }));
+      ev('pointerdown', 20, 20); for (let x = 20; x < 360; x += 4) ev('pointermove', x, 20 + (x % 80)); ev('pointerup', 360, 60);
+    });
+  }
+  await p.click('.ink-btn[title="元に戻す"]');
+  await p.click('.ink-btn[title="ペン"]');
   await p.click('.ink-done');
   await p.waitForSelector('.blk-file.k-ink');
   const ink = await p.evaluate(() => window.__calls.filter(c => c.action === 'saveInk').pop());

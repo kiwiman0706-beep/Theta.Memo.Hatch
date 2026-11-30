@@ -22,7 +22,7 @@
         if (d && d.strokes) data = d;
       }
     } catch (e) {}
-    var tool = 'pen', color = COLORS[0], sizeIx = 1, redo = [], penSeen = false, fingerDraws = opts.fingerDraws !== false;
+    var tool = 'pen', color = COLORS[0], sizeIx = 1, redo = [], undo = [], penSeen = false, fingerDraws = opts.fingerDraws !== false;
     var wrap = el('div', 'ink');
     var bar = el('div', 'ink-bar');
     var scroller = el('div', 'ink-scroll');
@@ -42,11 +42,23 @@
       bar.appendChild(b);
       return b;
     }
+    // Two rows on a phone (nothing hidden off to the side): done, undo / redo and the tools first.
     var bDone = button('✓', '完了', function () { finish(true); });
     bDone.classList.add('ink-done');
-    var bPen = button('✎', 'ペン', function () { setTool('pen'); });
-    var bMarker = button('▮', 'マーカー', function () { setTool('marker'); });
-    var bEraser = button('⌫', '消しゴム', function () { setTool('eraser'); });
+    // Undo / redo whole steps (a stroke, an erase, "clear all"): the list of strokes before each.
+    var bUndo = button('↶', '元に戻す', function () { if (undo.length) { redo.push(data.strokes); data.strokes = undo.pop(); redraw(); paintBar(); } });
+    var bRedo = button('↷', 'やり直す', function () { if (redo.length) { undo.push(data.strokes); data.strokes = redo.pop(); redraw(); paintBar(); } });
+    function toolButton(icon, name, t) {
+      var b = button('', name, function () { setTool(t); });
+      b.classList.add('ink-tool');
+      b.appendChild(el('span', '', icon));
+      b.appendChild(el('small', '', name));
+      return b;
+    }
+    var bPen = toolButton('✎', 'ペン', 'pen');
+    var bMarker = toolButton('▮', 'マーカー', 'marker');
+    var bEraser = toolButton('◫', '消しゴム', 'eraser');
+    var bSize = button('●', '太さ', function () { sizeIx = (sizeIx + 1) % 3; paintBar(); });
     var swatches = COLORS.map(function (c) {
       var b = button('', '色', function () { color = c; if (tool === 'eraser') setTool('pen'); paintBar(); });
       b.classList.add('ink-swatch');
@@ -54,15 +66,14 @@
       b.dataset.c = c;
       return b;
     });
-    var bSize = button('●', '太さ', function () { sizeIx = (sizeIx + 1) % 3; paintBar(); });
-    button('↶', '元に戻す', function () { if (data.strokes.length) { redo.push(data.strokes.pop()); redraw(); } });
-    button('↷', 'やり直す', function () { if (redo.length) { data.strokes.push(redo.pop()); redraw(); } });
     var bFinger = button('☝', '指で描く（オフ：指はスクロール）', function () { fingerDraws = !fingerDraws; if (fingerDraws) penSeen = false; paintBar(); });
     button('🗑', 'すべて消す', function () {
       if (!data.strokes.length || !confirm('手書きをすべて消しますか？')) return;
-      redo = data.strokes.slice().reverse();
+      undo.push(data.strokes);
+      redo = [];
       data.strokes = [];
       redraw();
+      paintBar();
     });
     button('✕', '保存せずに閉じる', function () {
       if (data.strokes.length && !confirm('変更を保存せずに閉じますか？')) return;
@@ -77,6 +88,8 @@
       bFinger.classList.toggle('on', fingerDraws && !penSeen);
       swatches.forEach(function (s) { s.classList.toggle('on', s.dataset.c === color && tool !== 'eraser'); });
       bSize.style.fontSize = (10 + sizeIx * 6) + 'px';
+      bUndo.disabled = !undo.length;
+      bRedo.disabled = !redo.length;
     }
 
     function resize() {
@@ -185,6 +198,8 @@
       // S Pen side button (barrel, buttons & 2) or the eraser end (buttons & 32) erases.
       curTool = (e.buttons & 2) || (e.buttons & 32) || e.button === 5 ? 'eraser' : tool;
       var p = point(e);
+      undo.push(data.strokes.slice());
+      if (undo.length > 200) undo.shift();
       redo = [];
       if (curTool === 'eraser') { eraseAt(p); return; }
       cur = { tool: curTool, color: color, size: SIZES[curTool][sizeIx], pts: [p] };
@@ -219,7 +234,11 @@
       if (e.pointerId !== pointerId) return;
       pointerId = null;
       if (cur && cur.tool === 'pen') redraw();
+      // An erase that touched nothing is not a step to undo.
+      var before = undo[undo.length - 1];
+      if (!cur && before && before.length === data.strokes.length) undo.pop();
       cur = null;
+      paintBar();
     }
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
