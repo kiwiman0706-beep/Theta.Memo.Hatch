@@ -49,6 +49,10 @@ Android の `ACTION_PROCESS_TEXT`。どのアプリでも、文字を選ぶと�
 | メニュー | すること |
 |---|---|
 | メモハッチにメモ | 選んだ文字で新しいメモ（タイトルは呼んだアプリ名＋「から」）。開かずに戻る |
-| メモして貼る | 上に加えてピン留め・黄色 → Home の「MemoHatch」タブ（/shelf）に並ぶ。ホーム画面に 1 メモのウィジェットを置く確認（`requestPinAppWidget`。ランチャーが対応していれば） |
+| メモして貼る | 上に加えてピン留め・黄色 → Home の「MemoHatch」タブ（/shelf）に並ぶ。Home 1.28.0 以降なら Home のホーム画面に付箋（下の STICK）、無ければ 1 メモのウィジェットを置く確認（`requestPinAppWidget`） |
 
 選んだ文字は書き換えません（結果を返さない）。
+
+## Home のホーム画面に付箋（Home 1.28.0〜、0.8.1）
+
+`queryBroadcastReceivers(Intent("app.thetahatch.action.STICK").setPackage("app.thetahatch.home"))` が空でなければ `sendBroadcast`（権限 `app.thetahatch.permission.SHARE`）。extras：`source`=memo、`id`（必須）、`title`、`text`（200 字まで）、`color`（`#RRGGBB`）、`image`（`content://app.thetahatch.memo.theta/image/…`）、`action`（そのメモを開く `intent:` URI）。貼るメモはピン留めにする（Home は棚 `/shelf` から中身を最新にする）。知らせは Home が出す。使う場所：「メモして貼る」と、メモの「ホーム画面に置く」。

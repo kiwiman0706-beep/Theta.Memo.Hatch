@@ -76,6 +76,38 @@ public class SeriesProvider extends ContentProvider {
     return b.length() > 200 ? b.substring(0, 200) + "…" : b.toString();
   }
 
+  // Opens this note in this app (Home re-targets it to this package before opening).
+  static String openAction(Context c, String id) {
+    return new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW)
+        .setData(Uri.parse("memo-note://" + id)).putExtra(Widgets.EXTRA_OPEN, id)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).toUri(Intent.URI_INTENT_SCHEME);
+  }
+
+  // The note's picture as a thumbnail this provider serves, or "".
+  static String image(Context c, org.json.JSONObject n) throws Exception {
+    String pic = picture(n);
+    return pic == null || Thumbs.get(Store.get(c), pic) == null ? "" : "content://" + c.getPackageName() + ".theta/image/" + pic;
+  }
+
+  // Theta Home Hatch 1.28.0+: a sticky on its home screen (app.thetahatch.action.STICK, a broadcast
+  // guarded by the series permission). false when Home can not take it.
+  static final String STICK = "app.thetahatch.action.STICK", HOME = "app.thetahatch.home";
+
+  static boolean stickOnHome(Context c, org.json.JSONObject n) throws Exception {
+    Intent i = new Intent(STICK).setPackage(HOME);
+    if (c.getPackageManager().queryBroadcastReceivers(i, 0).isEmpty()) return false;
+    String id = n.getString("id");
+    i.putExtra("source", "memo")
+        .putExtra("id", id)
+        .putExtra("title", n.optString("title").trim())
+        .putExtra("text", text(n))
+        .putExtra("color", color(n))
+        .putExtra("image", image(c, n))
+        .putExtra("action", openAction(c, id));
+    c.sendBroadcast(i);
+    return true;
+  }
+
   static String color(org.json.JSONObject n) {
     String key = n.optString("color");
     Integer c = key.isEmpty() ? null : Notes.COLOR.get(key);
@@ -108,12 +140,8 @@ public class SeriesProvider extends ContentProvider {
         MatrixCursor m = new MatrixCursor(new String[] {"section", "sectionTitle", "id", "title", "subtitle", "text", "image", "action", "color"});
         for (org.json.JSONObject n : shelf(c)) {
           String id = n.getString("id");
-          // Opens this note in this app (Home re-targets it to this package before opening).
-          String action = new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW)
-              .setData(Uri.parse("memo-note://" + id)).putExtra(Widgets.EXTRA_OPEN, id)
-              .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).toUri(Intent.URI_INTENT_SCHEME);
-          String pic = picture(n);
-          String image = pic == null || Thumbs.get(Store.get(c), pic) == null ? "" : "content://" + c.getPackageName() + ".theta/image/" + pic;
+          String action = openAction(c, id);
+          String image = image(c, n);
           String title = Notes.title(n);
           m.addRow(new Object[] {"pinned", "ピン留め", id, title.isEmpty() ? "メモ" : title, "", text(n), image, action, color(n)});
         }

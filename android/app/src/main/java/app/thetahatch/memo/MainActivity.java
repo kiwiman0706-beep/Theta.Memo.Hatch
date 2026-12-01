@@ -890,6 +890,22 @@ public class MainActivity extends Activity {
         {
           AppWidgetManager m = AppWidgetManager.getInstance(this);
           String note = q.optString("note");
+          // A note goes on Theta Home Hatch's home screen as a sticky when Home takes it (it has to
+          // be pinned: Home keeps it up to date from the shelf).
+          if (!note.isEmpty()) {
+            JSONObject n = store.find(note);
+            if (n != null && getPackageManager().queryBroadcastReceivers(new Intent(SeriesProvider.STICK).setPackage(SeriesProvider.HOME), 0).size() > 0) {
+              if (!n.optBoolean("pinned")) {
+                n.put("pinned", true);
+                store.put(n);
+                sendNotes();
+                Widgets.update(this);
+              }
+              SeriesProvider.stickOnHome(this, n);
+              event("pinnedNote", note); // the open editor keeps it pinned
+              return;
+            }
+          }
           Class<?> c = q.optString("kind").equals("note") || !note.isEmpty() ? Widgets.NoteWidget.class : Widgets.ListWidget.class;
           if (!m.isRequestPinAppWidgetSupported()) {
             toast("ホーム画面を長押し →「ウィジェット」→「Theta Memo Hatch」から追加してください");

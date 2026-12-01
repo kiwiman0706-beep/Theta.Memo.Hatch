@@ -657,7 +657,7 @@
         }]);
       }
       items.push(['⤴ 送る', function () { flush(); App.native('shareNote', { id: n.id }); }]);
-      if (!readOnly) items.push(['▣ ホーム画面に置く（ウィジェット）', function () {
+      if (!readOnly) items.push(['▣ ホーム画面に置く（付箋・ウィジェット）', function () {
         if (isNew && empty()) { App.toast('先にメモを書いてください'); return; }
         isNew = false;
         saved = false;
@@ -1130,6 +1130,7 @@
         paintCrumbs();
         paintKids();
       },
+      pinnedNote: function () { n.pinned = true; n.archived = false; paintHead(); },
       attached: function (d) {
         if (d.req && mapPicks[d.req]) { var done = mapPicks[d.req]; delete mapPicks[d.req]; done(d.files || []); return; }
         (d.files || []).forEach(function (f) {
@@ -1233,6 +1234,7 @@
 
   var Transcribing = {};
   App.on('attached', function (d) { if (Editor.current && Editor.current.note.id === d.note) Editor.current.attached(d); else if (App.byId[d.note]) attachClosed(d); else App.native('attachStore', d); });
+  App.on('pinnedNote', function (id) { if (Editor.current && Editor.current.note.id === id) Editor.current.pinnedNote(); });
   App.on('inkSaved', function (d) { if (Editor.current && Editor.current.note.id === d.note) Editor.current.inkSaved(d); });
   App.on('inkStrokes', function (d) { if (Editor.current) Editor.current.inkStrokes(d); });
   App.on('recording', function (d) { App.state.recording = d && d.note || ''; if (Editor.current) Editor.current.recording(d); });

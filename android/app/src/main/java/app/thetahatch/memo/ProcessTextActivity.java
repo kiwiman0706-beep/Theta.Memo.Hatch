@@ -12,7 +12,8 @@ import org.json.JSONObject;
 
 // The text-selection menu of any app (コピー・共有… → "メモハッチにメモ" / "メモして貼る"):
 // ACTION_PROCESS_TEXT. The selected text becomes a new note at once; "貼る" also pins it (it shows
-// in Theta Home Hatch's MemoHatch tab) and asks the home screen for a sticky (a one-note widget).
+// in Theta Home Hatch's MemoHatch tab) and puts a sticky on Home's home screen (Home 1.28.0+,
+// app.thetahatch.action.STICK), or else asks the launcher for a one-note widget.
 // The selection in the other app is left as it is (no result is returned).
 public class ProcessTextActivity extends Activity {
   @Override
@@ -37,7 +38,9 @@ public class ProcessTextActivity extends Activity {
       Widgets.update(this);
       MainActivity.post("changed", n.getString("id"));
       SyncJob.soon(this);
-      if (stick) {
+      if (stick && SeriesProvider.stickOnHome(this, n)) {
+        // Home says "ホームに付箋を貼りました" itself.
+      } else if (stick) {
         AppWidgetManager m = AppWidgetManager.getInstance(this);
         String id = n.getString("id");
         if (m.isRequestPinAppWidgetSupported()) {
