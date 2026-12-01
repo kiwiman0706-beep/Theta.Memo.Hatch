@@ -6,4 +6,6 @@
     <string name="widget_list_description">メモの一覧と、テキスト・リスト・手書き・音声・写真のすばやい作成</string>
     <string name="widget_note_description">1つのメモを表示。リストはウィジェットからチェックできます</string>
     <string name="share_label">Theta Memoに保存</string>
+    <string name="process_memo">メモハッチにメモ</string>
+    <string name="process_stick">メモして貼る</string>
 </resources>
