@@ -514,3 +514,12 @@ body.drawer-open #drawer-back { display: block; }
 .ink-pick .pv { flex: 1; height: 34px; border-radius: 8px; border: 1px solid #dadce0; }
 .ink-pick .row button { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #dadce0; background: #fff; color: #202124; }
 .ink-pick .row .primary { background: #145e58; color: #fff; border-color: #145e58; }
+
+/* handwriting 0.10.0: lasso bar, stamps, paper */
+.ink { position: fixed; }
+.ink-selbar { position: absolute; z-index: 5; display: none; gap: 2px; background: #fff; border-radius: 20px; padding: 3px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.ink-selbar button { width: 40px; height: 36px; border-radius: 18px; font-size: 17px; background: transparent; border: 0; color: #202124; }
+.ink-stamps .grid { grid-template-columns: repeat(6, 1fr); }
+.ink-stamp { height: 38px; min-width: 0; border-radius: 10px; border: 1px solid #dadce0; background: #fff; color: #202124; font-size: 15px; font-weight: 700; padding: 0 2px; overflow: hidden; }
+.ink-stamp.on { border-color: #145e58; box-shadow: 0 0 0 2px #145e58; }
+.ink-stamps .row input { flex: 1; min-width: 0; height: 36px; border: 1px solid #dadce0; border-radius: 8px; padding: 0 8px; }

@@ -210,7 +210,34 @@ const MOCK = `
   await pen(200);
   await p.click('.ink-btn[title="鉛筆"]');
   await pen(260);
-  for (const t of ['ボールペン', '万年筆', '筆ペン', '鉛筆', '蛍光ペン', '消しゴム', '元に戻す', '完了']) {
+  await p.click('.ink-btn[title="エアブラシ"]');
+  await pen(330);
+  await p.click('.ink-btn[title="水彩"]');
+  await pen(335);
+  // A stamp: pick 済 and tap the page
+  await p.click('.ink-btn[title="スタンプ"]');
+  await p.click('.ink-stamp[title="済"]');
+  await p.evaluate(() => {
+    const c = document.querySelector('.ink-canvas'), r = c.getBoundingClientRect();
+    const ev = (type) => c.dispatchEvent(new PointerEvent(type, { pointerId: 12, pointerType: 'pen', pressure: .5, buttons: type === 'pointerup' ? 0 : 1, clientX: r.left + 300, clientY: r.top + 30, bubbles: true }));
+    ev('pointerdown'); ev('pointerup');
+  });
+  // The lasso around the stamp, then drag the selection
+  await p.click('.ink-btn[title="投げ縄"]');
+  await p.evaluate(() => {
+    const c = document.querySelector('.ink-canvas'), r = c.getBoundingClientRect();
+    const ev = (type, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: 13, pointerType: 'pen', pressure: .5, buttons: type === 'pointerup' ? 0 : 1, clientX: r.left + x, clientY: r.top + y, bubbles: true }));
+    ev('pointerdown', 270, 5); ev('pointermove', 335, 5); ev('pointermove', 335, 60); ev('pointermove', 270, 60); ev('pointerup', 270, 6);
+  });
+  await p.waitForSelector('.ink-selbar', { state: 'visible' });
+  await p.evaluate(() => {
+    const c = document.querySelector('.ink-canvas'), r = c.getBoundingClientRect();
+    const ev = (type, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: 14, pointerType: 'pen', pressure: .5, buttons: type === 'pointerup' ? 0 : 1, clientX: r.left + x, clientY: r.top + y, bubbles: true }));
+    ev('pointerdown', 300, 30); ev('pointermove', 280, 60); ev('pointerup', 280, 60);
+  });
+  // Paper: grid
+  await p.click('.ink-btn[title="紙"]');
+  for (const t of ['ボールペン', '万年筆', '筆ペン', '鉛筆', '蛍光ペン', 'エアブラシ', '水彩', '消しゴム', '投げ縄', 'スタンプ', '紙', '元に戻す', '完了']) {
     const b = await p.locator('.ink-btn[title="' + t + '"]').boundingBox();
     assert.ok(b && b.x >= 0 && b.x + b.width <= 390, t + ' is on screen');
   }
@@ -221,7 +248,10 @@ const MOCK = `
   const ink = await p.evaluate(() => window.__calls.filter(c => c.action === 'saveInk').pop());
   assert.ok(ink.png.startsWith('data:image/png;base64,'));
   const st = JSON.parse(ink.strokes).strokes;
-  assert.deepStrictEqual(st.map(x => x.tool), ['pen', 'brush', 'marker', 'fountain', 'pencil']);
+  assert.deepStrictEqual(st.map(x => x.tool), ['pen', 'brush', 'marker', 'fountain', 'pencil', 'airbrush', 'water', 'stamp']);
+  assert.strictEqual(st[7].text, '済');
+  assert.ok(st[7].pts[0][1] > 40, 'the stamp was moved with the lasso: ' + st[7].pts[0][1]);
+  assert.strictEqual(JSON.parse(ink.strokes).paper, 'grid');
   assert.strictEqual(st[1].color, '#d93025', 'the picked colour');
   assert.ok(!('straight' in st[1]));
   await p.waitForTimeout(900);
