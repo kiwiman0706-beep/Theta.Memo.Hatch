@@ -192,12 +192,38 @@ const MOCK = `
     });
   }
   await p.click('.ink-btn[title="元に戻す"]');
-  await p.click('.ink-btn[title="ペン"]');
+  // Pens and any colour: a brush-pen stroke in a picked colour, and a highlighter under it
+  await p.click('.ink-btn[title="筆ペン"]');
+  await p.click('.ink-btn[title="色"].ink-color');
+  await p.waitForSelector('.ink-pick');
+  await p.locator('.ink-pick .grid .ink-swatch').nth(17).click();
+  await p.click('.ink-pick .primary');
+  const pen = async (dy) => p.evaluate((dy) => {
+    const c = document.querySelector('.ink-canvas'), r = c.getBoundingClientRect();
+    const ev = (type, x, y, pr) => c.dispatchEvent(new PointerEvent(type, { pointerId: 11, pointerType: 'pen', pressure: pr, buttons: type === 'pointerup' ? 0 : 1, clientX: r.left + x, clientY: r.top + y, bubbles: true }));
+    ev('pointerdown', 30, dy, .2); for (let i = 1; i < 40; i++) ev('pointermove', 30 + i * 7, dy + Math.sin(i / 4) * 12, .2 + i / 50); ev('pointerup', 310, dy, 0);
+  }, dy);
+  await pen(120);
+  await p.click('.ink-btn[title="蛍光ペン"]');
+  await pen(125);
+  await p.click('.ink-btn[title="万年筆"]');
+  await pen(200);
+  await p.click('.ink-btn[title="鉛筆"]');
+  await pen(260);
+  for (const t of ['ボールペン', '万年筆', '筆ペン', '鉛筆', '蛍光ペン', '消しゴム', '元に戻す', '完了']) {
+    const b = await p.locator('.ink-btn[title="' + t + '"]').boundingBox();
+    assert.ok(b && b.x >= 0 && b.x + b.width <= 390, t + ' is on screen');
+  }
+  await p.screenshot({ path: path.join(SHOTS, 'ink-pens.png') });
+  await p.click('.ink-btn[title="ボールペン"]');
   await p.click('.ink-done');
   await p.waitForSelector('.blk-file.k-ink');
   const ink = await p.evaluate(() => window.__calls.filter(c => c.action === 'saveInk').pop());
   assert.ok(ink.png.startsWith('data:image/png;base64,'));
-  assert.strictEqual(JSON.parse(ink.strokes).strokes.length, 1);
+  const st = JSON.parse(ink.strokes).strokes;
+  assert.deepStrictEqual(st.map(x => x.tool), ['pen', 'brush', 'marker', 'fountain', 'pencil']);
+  assert.strictEqual(st[1].color, '#d93025', 'the picked colour');
+  assert.ok(!('straight' in st[1]));
   await p.waitForTimeout(900);
   assert.ok((await saves(p)).pop().body.includes('![[Memo/_files/ink1.ink.png]]'));
   await p.click('.ed-head .icon >> nth=0');

@@ -277,7 +277,7 @@ body.drawer-open #drawer-back { display: block; }
 .ink-done { background: #145e58 !important; color: #fff !important; }
 .ink-swatch { width: 28px; height: 28px; margin: 6px 3px; border: 2px solid #dadce0; }
 .ink-swatch.on { box-shadow: 0 0 0 2px #145e58; }
-.ink-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px; }
+.ink-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px; position: relative; }
 .ink-canvas { display: block; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); touch-action: none; }
 .sentinel { height: 1px; }
 
@@ -490,3 +490,27 @@ body.drawer-open #drawer-back { display: block; }
 .sync-errors .small { font-size: 12px; margin: 2px 0; }
 .sync-more summary { font-size: 13px; color: var(--muted); cursor: pointer; padding: 4px 0; }
 .sync-more .error-text { max-height: 40vh; overflow-y: auto; }
+
+/* handwriting 0.9.0: pens, any colour, size slider, eraser cursor */
+.ink-tools { box-shadow: none; border-top: 1px solid #eceff1; padding-top: 2px; }
+.ink-tools .ink-tool { min-width: 54px; }
+.ink-color { border: 2px solid #dadce0; width: 32px; height: 32px; margin: 4px; }
+.ink-quick { display: inline-flex; align-items: center; }
+.ink-quick .ink-swatch { width: 24px; height: 24px; margin: 6px 2px; border-radius: 50%; }
+.ink-size { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; }
+.ink-size .dot { display: inline-block; border-radius: 50%; flex: none; box-sizing: border-box; }
+.ink-size input { width: 110px; }
+.ink-cursor { position: absolute; display: none; border: 1.5px solid rgba(60,64,67,.8); border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(255,255,255,.8); }
+.ink-pick-back { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+.ink-pick { background: #fff; color: #202124; border-radius: 14px; padding: 14px; width: 268px; box-shadow: 0 6px 24px rgba(0,0,0,.3); display: flex; flex-direction: column; gap: 10px; }
+.ink-pick canvas { width: 240px; border-radius: 8px; touch-action: none; }
+.ink-pick .sv { height: 150px; }
+.ink-pick .hue { height: 18px; }
+.ink-pick .op { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ink-pick .op input { flex: 1; }
+.ink-pick .grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.ink-pick .grid .ink-swatch { width: 26px; height: 26px; margin: 0; border-radius: 50%; }
+.ink-pick .row { display: flex; gap: 8px; align-items: center; }
+.ink-pick .pv { flex: 1; height: 34px; border-radius: 8px; border: 1px solid #dadce0; }
+.ink-pick .row button { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #dadce0; background: #fff; color: #202124; }
+.ink-pick .row .primary { background: #145e58; color: #fff; border-color: #145e58; }
