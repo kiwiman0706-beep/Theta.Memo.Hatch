@@ -42,7 +42,7 @@ jobs:
           echo "skip=false" >> "$GITHUB_OUTPUT"
       - if: steps.v.outputs.skip == 'false'
         uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "17" }
+        with: { distribution: temurin, java-version: "17", cache: gradle, cache-dependency-path: "android/**/*.gradle*" }
       - if: steps.v.outputs.skip == 'false'
         uses: actions/setup-node@v4
         with: { node-version: "20" }
