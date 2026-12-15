@@ -61,7 +61,7 @@ const MOCK = `
     if (q.action === 'camera') send('attached', { note: q.note, files: [{ name: 'cam1.jpg', label: '', mime: 'image/jpeg' }] });
     if (q.action === 'attach' && /^mm/.test(q.req || '')) send('attached', { note: q.note, req: q.req, files: [{ name: 'pic1.jpg', label: '', mime: 'image/jpeg' }] });
     if (q.action === 'record') send('recording', { note: q.note, start: Date.now() });
-    if (q.action === 'stopRecord') { var n = window.__calls.filter(function (c) { return c.action === 'record'; }).pop().note; send('recorded', { note: n, name: 'rec2.m4a', duration: 3000 });
+    if (q.action === 'stopRecord') { var n = window.__calls.filter(function (c) { return c.action === 'record'; }).pop().note; send('recording', { note: '', start: 0, saving: true }); if (window.__holdSave) return; send('recorded', { note: n, name: 'rec2.m4a', duration: 3000 }); send('recording', { note: '', start: 0, saving: false });
       setTimeout(function () { window.onNative({ type: 'transcript', data: { note: n, name: 'rec2.m4a', text: '書き起こしのテスト' } }); }, 30); }
     if (q.action === 'scan') send('attached', { note: q.note, files: [{ name: 'scan1.pdf', label: 'スキャン 2026-11-12 1000（3ページ）.pdf', mime: 'application/pdf' }] });
     if (q.action === 'nasSave') send('nasStatus', { state: 'otp', message: '2 段階認証のコードを入れてください' });
@@ -546,6 +546,28 @@ const MOCK = `
     assert.strictEqual(sv.view, 'slides');
     assert.strictEqual(sv.body, '# 企画の説明\n\n---\n\n## 目的\n\n- 売上を伸ばす\n- 知ってもらう\n\n![[Memo/_files/pic1.jpg]]');
     await w.context().close();
+    passed++;
+  }
+
+  // A recording goes on after leaving its note: a bar on the wall shows it and stops it; after 停止
+  // it says "saving" at once
+  {
+    const r = await page(390, 844);
+    await r.click('.card[data-id="n1"]');
+    await r.click('.ed-foot .icon[title="録音"]');
+    await r.waitForSelector('.rec-bar.on');
+    assert.ok(!(await r.locator('.rec-global.on').count()), 'no second bar inside the note');
+    await r.click('.ed-head .icon >> nth=0');
+    await r.waitForSelector('.rec-global.on');
+    assert.ok((await r.locator('.rec-global .time').textContent()).startsWith('録音中'));
+    await r.evaluate(() => { window.__holdSave = true; });
+    await r.click('.rec-global .stop');
+    await r.waitForSelector('.rec-global.on .time:has-text("保存中")');
+    await r.screenshot({ path: path.join(SHOTS, 'recording-saving.png') });
+    await r.evaluate(() => { window.onNative({ type: 'recording', data: { note: '', start: 0, saving: false } }); });
+    await r.waitForSelector('.rec-global.on', { state: 'detached' }).catch(() => {});
+    assert.strictEqual(await r.locator('.rec-global.on').count(), 0);
+    await r.context().close();
     passed++;
   }
 

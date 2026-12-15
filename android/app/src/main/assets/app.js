@@ -51,6 +51,43 @@
     (handlers[t] || []).forEach(function (f) { f(d); });
   };
 
+  // Recording goes on when you leave the note: a bar on every screen to see it and stop it.
+  var recBar = null, recTimer = null;
+  function paintRecBar() {
+    var st = App.state, note = st.recording || '', saving = !!st.recordingSaving;
+    var inEditor = window.Editor && Editor.current && note && Editor.current.note.id === note;
+    if (!recBar) {
+      recBar = el('div', 'rec-global');
+      document.body.appendChild(recBar);
+    }
+    clearInterval(recTimer);
+    if ((!note && !saving) || inEditor) { recBar.classList.remove('on'); return; }
+    recBar.classList.add('on');
+    recBar.innerHTML = '';
+    if (saving && !note) { recBar.appendChild(el('span', 'time', '録音を保存中…（閉じても大丈夫です）')); return; }
+    recBar.appendChild(el('span', 'dot'));
+    var t = el('span', 'time');
+    recBar.appendChild(t);
+    var open = el('button', '', 'メモを開く');
+    open.onclick = function () { var n = App.byId[note]; if (n) App.openNote(n); };
+    recBar.appendChild(open);
+    var stop = el('button', 'stop', '■ 停止して保存');
+    stop.onclick = function () { App.native('stopRecord'); };
+    recBar.appendChild(stop);
+    var tick = function () { t.textContent = '録音中 ' + fmtTime((Date.now() - (st.recordingStart || Date.now())) / 1000); };
+    tick();
+    recTimer = setInterval(tick, 1000);
+  }
+  function fmtTime(s) { s = Math.max(0, Math.round(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s % 60).slice(-2); }
+  App.paintRecBar = paintRecBar;
+  App.on('state', function () { paintRecBar(); });
+  App.on('recording', function (d) {
+    App.state.recording = d && d.note || '';
+    App.state.recordingStart = d && d.start || 0;
+    App.state.recordingSaving = !!(d && d.saving);
+    setTimeout(paintRecBar, 0);
+  });
+
   function setNotes(list) {
     App.notes = list;
     App.byId = {};

@@ -609,7 +609,7 @@
       App.native('inkStrokes', { name: b.name, req: req });
     }
 
-    var pendingInk = {}, pendingStrokes = {};
+    var pendingInk = {}, pendingStrokes = {}, savingRec = false;
 
     function startRecording() {
       if (App.state.recording) { App.native('stopRecord'); return; }
@@ -619,13 +619,15 @@
     }
 
     function paintRec() {
+      if (!recording && savingRec) { rec.classList.add('on'); rec.innerHTML = ''; rec.appendChild(el('span', 'time', '録音を保存中…（閉じても大丈夫です）')); return; }
       if (!recording) { rec.classList.remove('on'); rec.innerHTML = ''; return; }
+      if (rec.querySelector('.time') && !rec.querySelector('.stop')) rec.innerHTML = '';
       rec.classList.add('on');
       if (!rec.firstChild) {
         rec.appendChild(el('span', 'dot'));
         rec.appendChild(el('span', 'time', '0:00'));
         rec.appendChild(el('span', 'meter')).appendChild(el('i'));
-        var stop = el('button', 'stop', '■ 停止');
+        var stop = el('button', 'stop', '■ 停止して保存');
         stop.onclick = function () { App.native('stopRecord'); };
         rec.appendChild(stop);
       }
@@ -1000,6 +1002,7 @@
       document.body.classList.remove('editing');
       App.native('editing', { id: '' });
       Editor.current = null;
+      if (App.paintRecBar) App.paintRecBar();
     }
 
     function close() {
@@ -1160,6 +1163,7 @@
         });
       },
       recording: function (d) {
+        savingRec = !!(d && d.saving);
         if (d && d.note === n.id) {
           recording = { start: d.start || Date.now() };
           clearInterval(levelTimer);
@@ -1202,6 +1206,7 @@
       }
     };
     Editor.current = api;
+    if (App.paintRecBar) App.paintRecBar();
 
     draw();
     paintHead();

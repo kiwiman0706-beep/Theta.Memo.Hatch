@@ -523,3 +523,13 @@ body.drawer-open #drawer-back { display: block; }
 .ink-stamp { height: 38px; min-width: 0; border-radius: 10px; border: 1px solid #dadce0; background: #fff; color: #202124; font-size: 15px; font-weight: 700; padding: 0 2px; overflow: hidden; }
 .ink-stamp.on { border-color: #145e58; box-shadow: 0 0 0 2px #145e58; }
 .ink-stamps .row input { flex: 1; min-width: 0; height: 36px; border: 1px solid #dadce0; border-radius: 8px; padding: 0 8px; }
+
+/* recording on every screen (0.11.0) */
+.rec-global { position: fixed; left: 8px; right: 8px; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 40; display: none; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 22px; background: #c5221f; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); font-size: 14px; }
+.rec-global.on { display: flex; }
+.rec-global .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: recblink 1s infinite; flex: none; }
+.rec-global .time { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.rec-global button { flex: none; height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid rgba(255,255,255,.7); background: transparent; color: #fff; font-size: 13px; }
+.rec-global .stop { background: #fff; color: #c5221f; border-color: #fff; font-weight: 700; }
+body.editing .rec-global { bottom: calc(10px + env(safe-area-inset-bottom)); }
+@keyframes recblink { 50% { opacity: .3; } }

@@ -347,6 +347,7 @@ public class MainActivity extends Activity {
           .put("widgets", Widgets.count(this))
           .put("recording", RecordingService.activeNote)
           .put("recordingStart", RecordingService.startTime)
+          .put("recordingSaving", RecordingService.saving)
           .put("busy", busy);
       JSONObject update = UpdateCheck.pending(this, versionName());
       if (update != null) s.put("update", update);
@@ -554,6 +555,7 @@ public class MainActivity extends Activity {
         ready = true;
         refresh();
         sendNotes();
+        bg.execute(() -> RecordingService.recover(this)); // a recording an ended app left behind
         for (String j : early) web.evaluateJavascript("window.onNative(" + j + ")", null);
         early.clear();
         if (!launch.isEmpty()) runLaunch();
